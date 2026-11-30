@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Práctica de asientos contables con el PCGE: 20 ejercicios al azar de un banco de 500, calificación inmediata y reporte en PDF.">
+<title>Reto de Asientos Contables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Libro diario de aula: cuadrícula de columnas Debe/Haber, verde contable y ámbar para lo que se corrige */
+:root {
+  --bg: #F3F5F2;
+  --panel: #FFFFFF;
+  --ink: #14241F;
+  --muted: #55655F;
+  --line: #D7DED9;
+  --primary: #1D5C4D;
+  --primary-ink: #FFFFFF;
+  --accent: #C77A12;
+  --accent-soft: #FBEFD9;
+  --ok: #1E7B4E;
+  --ok-soft: #E1F2E8;
+  --bad: #B3362B;
+  --bad-soft: #F8E3E0;
+  --field: #FAFBFA;
+  --font-display: 'Sora', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1916; --panel: #16231F; --ink: #E6EEEA; --muted: #9DB0A9; --line: #2B3B36;
+    --primary: #4FB394; --primary-ink: #0B1512; --accent: #F0A83A; --accent-soft: #3A2A10;
+    --ok: #5CCB92; --ok-soft: #13301F; --bad: #F08A7E; --bad-soft: #3A1915; --field: #1B2A25;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1916; --panel: #16231F; --ink: #E6EEEA; --muted: #9DB0A9; --line: #2B3B36;
+  --primary: #4FB394; --primary-ink: #0B1512; --accent: #F0A83A; --accent-soft: #3A2A10;
+  --ok: #5CCB92; --ok-soft: #13301F; --bad: #F08A7E; --bad-soft: #3A1915; --field: #1B2A25;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid transparent; padding: .7rem 1.2rem; font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn-primary { background: var(--primary); color: var(--primary-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+.btn-small { padding: .35rem .7rem; font-size: .9rem; border-radius: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; padding: .2rem .65rem; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* ---------- inicio ---------- */
+.home { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 28px; align-items: start; }
+.home-main { display: flex; flex-direction: column; gap: 18px; }
+.home-main .lead { font-size: 1.1rem; color: var(--muted); max-width: 60ch; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; }
+.field input { font: inherit; padding: .75rem .9rem; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); max-width: 30rem; }
+.rules { display: flex; flex-direction: column; gap: 10px; }
+.rule { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: start; }
+.rule .n { font-family: var(--font-mono); font-weight: 600; color: var(--primary); }
+.ledger-sample { font-family: var(--font-mono); font-size: .9rem; border-top: 2px solid var(--ink); margin-top: 6px; }
+.ledger-sample div { display: grid; grid-template-columns: 3rem 1fr 5rem 5rem; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.ledger-sample .h { font-family: var(--font-body); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ledger-sample .r { text-align: right; }
+.notice { font-size: .9rem; color: var(--muted); }
+.resume { background: var(--accent-soft); border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+
+/* ---------- barra de juego ---------- */
+.topbar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.progress { flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; }
+.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--primary); transition: width .3s ease; }
+.score { font-family: var(--font-mono); font-weight: 600; font-size: 1.1rem; }
+.exercise { display: flex; flex-direction: column; gap: 18px; }
+.statement { font-size: 1.15rem; line-height: 1.55; max-width: 75ch; }
+.consigna { font-weight: 600; color: var(--primary); }
+
+/* ---------- editor de asientos ---------- */
+.entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); gap: 18px; }
+.entry { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.entry h3 { display: flex; gap: 10px; align-items: center; }
+.badge { flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: .9rem; font-weight: 600; }
+.entry-ok { color: var(--ok); font-weight: 600; font-size: .92rem; border-top: 1px solid var(--line); padding-top: 10px; }
+.grid-head, .line { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) 6.6rem 6.6rem 2.2rem; gap: 8px; align-items: center; }
+.grid-head { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.grid-head .r, .line .r { text-align: right; }
+.line { padding: 6px 0; border-bottom: 1px dashed var(--line); border-radius: 6px; }
+.line input { width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums; padding: .5rem .55rem; border-radius: 8px; border: 1px solid var(--line); background: var(--field); color: var(--ink); }
+.line input.amt { text-align: right; }
+.line .amts { display: contents; }
+.line .name { font-size: .9rem; line-height: 1.3; color: var(--ink); min-height: 1.3em; }
+.line .name.empty { color: var(--muted); font-style: italic; }
+.line .name.err { color: var(--bad); }
+.line .del { background: transparent; border: 1px solid var(--line); color: var(--muted); padding: 0; width: 2.2rem; height: 2.2rem; border-radius: 8px; font-size: 1.1rem; line-height: 1; }
+.line .del:hover { color: var(--bad); border-color: var(--bad); }
+.line.mark-ok { background: var(--ok-soft); }
+.line.mark-bad { background: var(--bad-soft); }
+.totals { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) 6.6rem 6.6rem 2.2rem; gap: 8px; align-items: center; font-family: var(--font-mono); font-weight: 600; padding-top: 4px; }
+.totals .lbl { font-family: var(--font-body); grid-column: 1 / 3; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.totals .r { text-align: right; padding-right: .55rem; }
+.add { align-self: flex-start; }
+.solution { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.solution h4 { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ok); }
+.sol-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.sol-table th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 4px 6px; }
+.sol-table td { padding: 6px; border-bottom: 1px dashed var(--line); vertical-align: top; }
+.sol-table .r { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sol-table .c { font-family: var(--font-mono); font-weight: 600; color: var(--primary); width: 3.2rem; }
+.sol-table tr.tot td { font-weight: 600; border-bottom: none; border-top: 2px solid var(--ink); }
+.sol-table .ind { padding-left: 1.6rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.verdict { border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-weight: 600; }
+.verdict.ok { background: var(--ok-soft); color: var(--ok); }
+.verdict.bad { background: var(--bad-soft); color: var(--bad); }
+.hint { color: var(--bad); font-size: .92rem; }
+
+/* ---------- final ---------- */
+.final-head { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
+.grade { font-family: var(--font-display); font-size: clamp(3rem, 9vw, 5rem); line-height: 1; color: var(--primary); }
+.grade small { font-size: .4em; color: var(--muted); }
+.summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.sum-item { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: .92rem; }
+.sum-item .n { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+
+/* ---------- ejemplos ---------- */
+.ex-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { font-size: .85rem; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: .25rem .7rem; }
+.jump a:hover { border-color: var(--primary); color: var(--primary); }
+.group-title { margin: 28px 0 12px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.examples { display: flex; flex-direction: column; gap: 16px; }
+.example { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.example .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.example .tipo { display: flex; gap: 10px; align-items: baseline; }
+.example .tipo .num { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
+.sol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.sol-grid > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sol-grid h4 { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.why { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: .95rem; }
+.why b { color: var(--accent); }
+.foot { margin-top: 36px; font-size: .85rem; color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .7rem 1.1rem; border-radius: 10px; font-weight: 500; max-width: calc(100% - 32px); z-index: 20; }
+
+@media (max-width: 820px) {
+  .home { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .grid-head { display: none; }
+  .line { grid-template-columns: 5.2rem minmax(0, 1fr) 2.2rem; grid-template-areas: "c n x" "a a a"; row-gap: 6px; padding: 10px 0; }
+  .line .c-in { grid-area: c; } .line .name { grid-area: n; } .line .del { grid-area: x; }
+  .line .amts { grid-area: a; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px; }
+  .totals .lbl { grid-column: 1 / -1; }
+  .totals > span:last-child { display: none; }
+  .totals .r { padding-right: 0; }
+  .totals .r::before { content: attr(data-l) " "; font-family: var(--font-body); font-weight: 400; font-size: .8rem; color: var(--muted); }
+  .final-head { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <main id="app"></main>
+  <p class="foot">Contabilidad Gerencial (ADM312) · Escuela Profesional de Administración, UNA-Puno · Docente: Dr. Eder Alexander Estrada Cruz. Empresas y montos ficticios. Cuentas según el PCGE Modificado 2019; las cuentas 94, 95 y 97 siguen el uso habitual del elemento 9.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script id="engine">
+/* ================= Motor: plan de cuentas, banco de ejercicios y calificación ================= */
+const CUENTAS = {
+  "10": "Efectivo y equivalentes de efectivo", "11": "Inversiones financieras", "12": "Cuentas por cobrar comerciales – Terceros",
+  "13": "Cuentas por cobrar comerciales – Relacionadas", "14": "Cuentas por cobrar al personal, a los accionistas (socios) y directores",
+  "16": "Cuentas por cobrar diversas – Terceros", "17": "Cuentas por cobrar diversas – Relacionadas", "18": "Servicios y otros contratados por anticipado",
+  "19": "Estimación de cuentas de cobranza dudosa", "20": "Mercaderías", "21": "Productos terminados", "22": "Subproductos, desechos y desperdicios",
+  "23": "Productos en proceso", "24": "Materias primas", "25": "Materiales auxiliares, suministros y repuestos", "26": "Envases y embalajes",
+  "27": "Activos no corrientes mantenidos para la venta", "28": "Inventarios por recibir", "29": "Desvalorización de inventarios",
+  "30": "Inversiones mobiliarias", "31": "Propiedades de inversión", "32": "Activos por derecho de uso", "33": "Propiedades, planta y equipo",
+  "34": "Intangibles", "35": "Activos biológicos", "36": "Desvalorización de activo inmovilizado", "37": "Activo diferido", "38": "Otros activos",
+  "39": "Depreciación y amortización acumulados",
+  "40": "Tributos, contraprestaciones y aportes al sistema público de pensiones y de salud por pagar", "41": "Remuneraciones y participaciones por pagar",
+  "42": "Cuentas por pagar comerciales – Terceros", "43": "Cuentas por pagar comerciales – Relacionadas",
+  "44": "Cuentas por pagar a los accionistas (socios, partícipes) y directores", "45": "Obligaciones financieras", "46": "Cuentas por pagar diversas – Terceros",
+  "47": "Cuentas por pagar diversas – Relacionadas", "48": "Provisiones", "49": "Pasivo diferido",
+  "50": "Capital", "51": "Acciones de inversión", "52": "Capital adicional", "56": "Resultados no realizados", "57": "Excedente de revaluación",
+  "58": "Reservas", "59": "Resultados acumulados",
+  "60": "Compras", "61": "Variación de inventarios", "62": "Gastos de personal y directores", "63": "Gastos de servicios prestados por terceros",
+  "64": "Gastos por tributos", "65": "Otros gastos de gestión", "66": "Pérdida por medición de activos no financieros al valor razonable",
+  "67": "Gastos financieros", "68": "Valuación y deterioro de activos y provisiones", "69": "Costo de ventas",
+  "70": "Ventas", "71": "Variación de la producción almacenada", "72": "Producción de activo inmovilizado",
+  "73": "Descuentos, rebajas y bonificaciones obtenidos", "74": "Descuentos, rebajas y bonificaciones concedidos", "75": "Otros ingresos de gestión",
+  "76": "Ganancia por medición de activos no financieros al valor razonable", "77": "Ingresos financieros", "78": "Cargas cubiertas por provisiones",
+  "79": "Cargas imputables a cuentas de costos y gastos",
+  "80": "Margen comercial", "81": "Producción del ejercicio", "82": "Valor agregado", "83": "Excedente bruto (insuficiencia bruta) de explotación",
+  "84": "Resultado de explotación", "85": "Resultado antes de participaciones e impuestos", "88": "Impuesto a la renta", "89": "Determinación del resultado del ejercicio",
+  "94": "Gastos administrativos", "95": "Gastos de ventas", "97": "Gastos financieros"
+};
+const SUBCUENTAS = {
+  "101": "Caja", "104": "Cuentas corrientes en instituciones financieras", "121": "Facturas, boletas y otros comprobantes por cobrar",
+  "1212": "Emitidas en cartera", "201": "Mercaderías", "2011": "Mercaderías", "335": "Muebles y enseres", "3351": "Muebles",
+  "336": "Equipos diversos", "3361": "Equipo para procesamiento de información", "401": "Gobierno nacional", "4011": "Impuesto general a las ventas",
+  "40111": "IGV – Cuenta propia", "421": "Facturas, boletas y otros comprobantes por pagar", "4212": "Emitidas",
+  "451": "Préstamos de instituciones financieras y otras entidades", "4511": "Instituciones financieras", "501": "Capital social",
+  "601": "Mercaderías", "6011": "Mercaderías", "611": "Mercaderías", "6111": "Mercaderías", "621": "Remuneraciones", "6211": "Sueldos y salarios",
+  "631": "Transporte, correos y gastos de viaje", "6311": "Transporte", "635": "Alquileres", "636": "Servicios básicos", "6361": "Energía eléctrica",
+  "673": "Intereses por préstamos y otras obligaciones", "691": "Mercaderías", "701": "Mercaderías", "791": "Cargas imputables a cuentas de costos y gastos"
+};
+function nombreCuenta(code) {
+  code = String(code || "").replace(/\D/g, "");
+  if (code.length < 2) return null;
+  const p = code.slice(0, 2);
+  if (!CUENTAS[p]) return null;
+  if (code.length === 2) return { ok: true, txt: CUENTAS[p] };
+  if (SUBCUENTAS[code]) return { ok: true, txt: SUBCUENTAS[code] + " (cuenta " + p + ")" };
+  return { ok: true, txt: CUENTAS[p] + " · detalle de la cuenta " + p };
+}
+
+/* PRNG determinista para el banco de ejercicios */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function makeR(rand) {
+  return {
+    pick: (a) => a[Math.floor(rand() * a.length)],
+    amt: (min, max, step) => { const n = Math.floor((max - min) / step) + 1; return min + step * Math.floor(rand() * n); },
+    real: (a, b) => a + (b - a) * rand()
+  };
+}
+const fmt = (n) => { const neg = n < 0; n = Math.abs(n); const s = Number.isInteger(n) ? String(n) : n.toFixed(2); const [i, d] = s.split("."); return (neg ? "-" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (d ? "." + d : ""); };
+const S = (n) => "S/ " + fmt(n);
+const igv = (v) => Math.round(v * 0.18 * 100) / 100;
+
+const EMPRESAS = ["Comercial Titicaca S.A.C.", "Distribuidora Altiplano E.I.R.L.", "Bodega Don Lucho", "Ferretería Los Andes S.R.L.", "Librería San Carlos E.I.R.L.",
+  "Inversiones Juliaca S.A.C.", "Minimarket La Candelaria", "Comercial Sillustani S.R.L.", "Abarrotes Doña Rosa", "Distribuidora Uros E.I.R.L.", "Tienda Chucuito",
+  "Comercializadora Lampa S.A.C.", "Importaciones Desaguadero S.R.L.", "Multiservicios Ilave E.I.R.L.", "Comercial Yunguyo S.A.C.", "Tienda Azángaro",
+  "Distribuidora Ayaviri S.R.L.", "Comercial Huancané E.I.R.L.", "Bazar Santa Rosa", "Novedades Puno Bello", "Comercial Lago Sagrado S.A.C.",
+  "Distribuidora Capachica", "Tienda El Collao", "Comercial Pucará S.R.L."];
+const PRODUCTOS = ["abarrotes", "artículos de ferretería", "útiles escolares", "prendas de alpaca", "artículos de limpieza", "repuestos para motos",
+  "artículos de librería", "productos de bazar", "calzado", "artículos eléctricos", "mochilas y maletines", "productos lácteos envasados"];
+const BIENES = ["estantes y vitrinas", "muebles de oficina", "un mostrador y sillas", "escritorios y archivadores"];
+const MUEBLES = ["un mostrador de vidrio", "estantes metálicos", "escritorios y sillas para su oficina", "vitrinas para su tienda"];
+const EQUIPOS = ["una computadora para su oficina", "una impresora multifuncional", "una laptop para el área de ventas", "un equipo de cómputo y su monitor"];
+const BANCOS = ["un banco local", "una caja municipal", "una entidad financiera"];
+
+/* Cada tipo: n = nivel (1 sin IGV, 2 con IGV), gen(r) -> {txt, cons, as:[{t, l:[[cuenta, debe, haber], ...]}]} */
+const TIPOS = [
+  { k: "aporte_efectivo", n: 1, nombre: "Aporte de capital en efectivo",
+    expl: "Entra dinero a la empresa: la <b>10</b> (activo) aumenta y va al Debe. El dinero lo pusieron los dueños: la <b>50 Capital</b> (patrimonio) aumenta y va al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(2000, 40000, 500); return { txt: r.pick([`${e} inicia sus actividades con un aporte de capital de ${S(m)} en efectivo.`, `Los socios de ${e} aportan ${S(m)} en efectivo como capital de la empresa.`]), cons: "Registra el asiento del aporte.", as: [{ t: "Asiento del aporte", l: [["10", m, 0], ["50", 0, m]] }] }; } },
+  { k: "aporte_bienes", n: 1, nombre: "Aporte de capital en muebles",
+    expl: "Los muebles se usarán varios años: son activo inmovilizado, <b>33 Propiedades, planta y equipo</b>, que aumenta en el Debe. Como los aporta el dueño, la <b>50 Capital</b> aumenta en el Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(1000, 15000, 100), b = r.pick(BIENES); return { txt: `El dueño de ${e} aporta a la empresa ${b} valorizados en ${S(m)}, como parte de su capital.`, cons: "Registra el asiento del aporte.", as: [{ t: "Asiento del aporte", l: [["33", m, 0], ["50", 0, m]] }] }; } },
+  { k: "aporte_mixto", n: 1, nombre: "Aporte de capital en efectivo y muebles",
+    expl: "Un asiento puede tener más de dos cuentas. Entran dinero (<b>10</b>) y muebles (<b>33</b>), los dos al Debe. El Haber lleva el total aportado en <b>50 Capital</b>.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m1 = r.amt(2000, 20000, 500), m2 = r.amt(1000, 12000, 100), b = r.pick(BIENES); return { txt: `Los socios de ${e} aportan como capital ${S(m1)} en efectivo y ${b} valorizados en ${S(m2)}.`, cons: "Registra el asiento del aporte.", as: [{ t: "Asiento del aporte", l: [["10", m1, 0], ["33", m2, 0], ["50", 0, m1 + m2]] }] }; } },
+  { k: "prestamo_recibido", n: 1, nombre: "Préstamo bancario recibido",
+    expl: "Entra dinero a la cuenta bancaria: la <b>10</b> aumenta en el Debe. Nace una deuda con el banco: la <b>45 Obligaciones financieras</b> (pasivo) aumenta en el Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(3000, 50000, 1000); return { txt: `${e} obtiene un préstamo de ${r.pick(BANCOS)} por ${S(m)}, que le depositan en su cuenta corriente.`, cons: "Registra el asiento del préstamo recibido.", as: [{ t: "Asiento del préstamo", l: [["10", m, 0], ["45", 0, m]] }] }; } },
+  { k: "pago_prestamo", n: 1, nombre: "Pago de una cuota del préstamo",
+    expl: "La deuda con el banco disminuye: la <b>45</b> (pasivo) va al Debe, el lado contrario al que aumenta. Sale dinero del banco: la <b>10</b> va al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(500, 8000, 100); return { txt: `${e} paga con transferencia bancaria ${S(m)} del capital de su préstamo bancario. No hay intereses en este pago.`, cons: "Registra el asiento del pago.", as: [{ t: "Asiento del pago", l: [["45", m, 0], ["10", 0, m]] }] }; } },
+  { k: "cobro_cliente", n: 1, nombre: "Cobro de una factura a un cliente",
+    expl: "Entra dinero: la <b>10</b> aumenta en el Debe. El cliente ya no debe: la <b>12 Cuentas por cobrar</b> (activo) disminuye y va al Haber. No se toca la 70, porque la venta ya se registró antes.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(300, 12000, 10); return { txt: r.pick([`${e} cobra en efectivo ${S(m)} de una factura que un cliente le debía.`, `Un cliente de ${e} le deposita ${S(m)} en su cuenta corriente, por una factura pendiente de cobro.`]), cons: "Registra el asiento de la cobranza.", as: [{ t: "Asiento de la cobranza", l: [["10", m, 0], ["12", 0, m]] }] }; } },
+  { k: "pago_proveedor", n: 1, nombre: "Pago de una factura a un proveedor",
+    expl: "La deuda con el proveedor disminuye: la <b>42</b> (pasivo) va al Debe. Sale dinero: la <b>10</b> va al Haber. No se toca la 60, porque la compra ya se registró antes.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(300, 12000, 10); return { txt: r.pick([`${e} paga con transferencia ${S(m)} a un proveedor, por una factura que tenía pendiente.`, `${e} cancela en efectivo una factura de ${S(m)} que le debía a su proveedor.`]), cons: "Registra el asiento del pago.", as: [{ t: "Asiento del pago", l: [["42", m, 0], ["10", 0, m]] }] }; } },
+  { k: "adelanto_trabajador", n: 1, nombre: "Préstamo a un trabajador",
+    expl: "El trabajador ahora le debe a la empresa: la <b>14 Cuentas por cobrar al personal</b> (activo) aumenta en el Debe. Sale efectivo: la <b>10</b> va al Haber. No es un gasto, porque el dinero volverá.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(200, 2500, 50); return { txt: `${e} entrega en efectivo un préstamo de ${S(m)} a uno de sus trabajadores, que lo devolverá en cuotas.`, cons: "Registra el asiento del préstamo al trabajador.", as: [{ t: "Asiento del préstamo", l: [["14", m, 0], ["10", 0, m]] }] }; } },
+  { k: "pago_igv", n: 1, nombre: "Pago del IGV a la SUNAT",
+    expl: "El IGV que se debía a la SUNAT está en la <b>40</b> (pasivo). Al pagarlo, la deuda disminuye y va al Debe. Sale dinero del banco: la <b>10</b> va al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(250, 6000, 10); return { txt: `${e} paga a la SUNAT, con transferencia bancaria, el IGV del mes por ${S(m)}.`, cons: "Registra el asiento del pago del impuesto.", as: [{ t: "Asiento del pago", l: [["40", m, 0], ["10", 0, m]] }] }; } },
+  { k: "sueldos", n: 1, nombre: "Pago de sueldos (con destino)",
+    expl: "Los sueldos son un gasto de personal: la <b>62</b> aumenta en el Debe y sale efectivo de la <b>10</b>. En el <b>destino</b>, el gasto se envía a su función: <b>94 Gastos administrativos</b> o <b>95 Gastos de ventas</b> al Debe, contra la <b>79 Cargas imputables a cuentas de costos y gastos</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(1200, 8000, 100), a = r.pick([["administrativo", "94"], ["de ventas", "95"]]); return { txt: `${e} paga en efectivo los sueldos de su personal ${a[0]} por ${S(m)}. No consideres retenciones ni aportes.`, cons: "Registra el asiento del gasto pagado y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["62", m, 0], ["10", 0, m]] }, { t: "Asiento de destino", l: [[a[1], m, 0], ["79", 0, m]] }] }; } },
+  { k: "intereses", n: 1, nombre: "Pago de intereses (con destino)",
+    expl: "Los intereses son un gasto financiero: la <b>67</b> va al Debe y la <b>10</b> al Haber. No disminuyen la deuda con el banco, por eso no se toca la 45. En el destino: <b>97 Gastos financieros</b> al Debe y <b>79</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(80, 1500, 10); return { txt: `${e} paga con transferencia ${S(m)} de intereses por su préstamo bancario.`, cons: "Registra el asiento del gasto pagado y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["67", m, 0], ["10", 0, m]] }, { t: "Asiento de destino", l: [["97", m, 0], ["79", 0, m]] }] }; } },
+  { k: "arbitrios", n: 1, nombre: "Pago de arbitrios municipales (con destino)",
+    expl: "Los arbitrios son un tributo municipal que la empresa asume como gasto: la <b>64 Gastos por tributos</b> va al Debe y la <b>10</b> al Haber. Como corresponden a la oficina administrativa, el destino es <b>94</b> al Debe y <b>79</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), m = r.amt(120, 1500, 10); return { txt: `${e} paga en efectivo ${S(m)} de arbitrios municipales de su oficina administrativa.`, cons: "Registra el asiento del gasto pagado y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["64", m, 0], ["10", 0, m]] }, { t: "Asiento de destino", l: [["94", m, 0], ["79", 0, m]] }] }; } },
+
+  { k: "compra_merc_contado", n: 2, nombre: "Compra de mercadería al contado (con destino)",
+    expl: "La compra se carga a la <b>60 Compras</b> por el valor sin IGV. El IGV pagado es crédito fiscal: reduce lo que se le deberá a la SUNAT, por eso va al Debe de la <b>40</b>. Sale de la <b>10</b> el total pagado. En el <b>destino</b>, la mercadería entra al almacén: <b>20 Mercaderías</b> al Debe y <b>61 Variación de inventarios</b> al Haber, por el valor sin IGV.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(500, 20000, 50), i = igv(v), p = r.pick(PRODUCTOS); return { txt: `${e} compra ${p} al contado por un valor de ${S(v)} más IGV.`, cons: "Registra el asiento de la compra y su asiento de destino.", as: [{ t: "Asiento de la compra", l: [["60", v, 0], ["40", i, 0], ["10", 0, v + i]] }, { t: "Asiento de destino", l: [["20", v, 0], ["61", 0, v]] }] }; } },
+  { k: "compra_merc_credito", n: 2, nombre: "Compra de mercadería al crédito (con destino)",
+    expl: "Igual que la compra al contado, pero el total se le debe al proveedor: la <b>42 Cuentas por pagar comerciales</b> (pasivo) aumenta en el Haber. El destino no cambia: <b>20</b> al Debe y <b>61</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(500, 20000, 50), i = igv(v), p = r.pick(PRODUCTOS); return { txt: r.pick([`${e} compra ${p} al crédito por un valor de ${S(v)} más IGV.`, `${e} recibe ${p} de su proveedor por un valor de ${S(v)} más IGV; pagará la factura en 30 días.`]), cons: "Registra el asiento de la compra y su asiento de destino.", as: [{ t: "Asiento de la compra", l: [["60", v, 0], ["40", i, 0], ["42", 0, v + i]] }, { t: "Asiento de destino", l: [["20", v, 0], ["61", 0, v]] }] }; } },
+  { k: "compra_merc_mixta", n: 2, nombre: "Compra de mercadería: mitad al contado y mitad al crédito",
+    expl: "El Debe es igual que en cualquier compra (<b>60</b> y <b>40</b>). El total se reparte en el Haber: una mitad sale de la <b>10</b> y la otra queda como deuda en la <b>42</b>. El destino es el de siempre: <b>20</b> contra <b>61</b>.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(1000, 20000, 100), i = igv(v), t = v + i, p = r.pick(PRODUCTOS); return { txt: `${e} compra ${p} por un valor de ${S(v)} más IGV. Paga la mitad del total en efectivo y la otra mitad queda al crédito.`, cons: "Registra el asiento de la compra y su asiento de destino.", as: [{ t: "Asiento de la compra", l: [["60", v, 0], ["40", i, 0], ["10", 0, t / 2], ["42", 0, t / 2]] }, { t: "Asiento de destino", l: [["20", v, 0], ["61", 0, v]] }] }; } },
+  { k: "venta_contado", n: 2, nombre: "Venta de mercadería al contado (con costo de ventas)",
+    expl: "Entra a la <b>10</b> el total cobrado, IGV incluido. El IGV cobrado se le debe a la SUNAT: la <b>40</b> aumenta en el Haber. El ingreso es solo el valor de venta: <b>70 Ventas</b> al Haber. En el segundo asiento sale la mercadería del almacén por lo que costó: <b>69 Costo de ventas</b> al Debe y <b>20 Mercaderías</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(500, 20000, 50), i = igv(v), c = Math.min(v - 10, Math.round(v * r.real(0.55, 0.8) / 10) * 10), p = r.pick(PRODUCTOS); return { txt: `${e} vende ${p} al contado por un valor de ${S(v)} más IGV. La mercadería vendida le había costado ${S(c)}.`, cons: "Registra el asiento de la venta y el asiento del costo de ventas.", as: [{ t: "Asiento de la venta", l: [["10", v + i, 0], ["40", 0, i], ["70", 0, v]] }, { t: "Asiento del costo de ventas", l: [["69", c, 0], ["20", 0, c]] }] }; } },
+  { k: "venta_credito", n: 2, nombre: "Venta de mercadería al crédito (con costo de ventas)",
+    expl: "Como el cliente pagará después, el total queda en la <b>12 Cuentas por cobrar comerciales</b> (activo), que aumenta en el Debe. En el Haber van la <b>40</b> (IGV) y la <b>70</b> (valor de venta). El costo de ventas se registra igual: <b>69</b> al Debe y <b>20</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(500, 20000, 50), i = igv(v), c = Math.min(v - 10, Math.round(v * r.real(0.55, 0.8) / 10) * 10), p = r.pick(PRODUCTOS); return { txt: r.pick([`${e} vende ${p} al crédito por un valor de ${S(v)} más IGV. La mercadería vendida le había costado ${S(c)}.`, `${e} emite una factura por la venta de ${p} a 30 días, por un valor de ${S(v)} más IGV. Esa mercadería le había costado ${S(c)}.`]), cons: "Registra el asiento de la venta y el asiento del costo de ventas.", as: [{ t: "Asiento de la venta", l: [["12", v + i, 0], ["40", 0, i], ["70", 0, v]] }, { t: "Asiento del costo de ventas", l: [["69", c, 0], ["20", 0, c]] }] }; } },
+  { k: "compra_muebles", n: 2, nombre: "Compra de muebles al contado",
+    expl: "Los muebles no se compran para vender: son activo inmovilizado y van directo a la <b>33 Propiedades, planta y equipo</b> por el valor sin IGV. Por eso no pasan por la 60 ni llevan asiento de destino. El IGV va al Debe de la <b>40</b> y el total sale de la <b>10</b>.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(800, 9000, 50), i = igv(v); return { txt: `${e} compra ${r.pick(MUEBLES)} al contado por un valor de ${S(v)} más IGV.`, cons: "Registra el asiento de la compra.", as: [{ t: "Asiento de la compra", l: [["33", v, 0], ["40", i, 0], ["10", 0, v + i]] }] }; } },
+  { k: "compra_equipo_credito", n: 2, nombre: "Compra de equipo de cómputo al crédito",
+    expl: "El equipo es activo inmovilizado: <b>33</b> al Debe por el valor sin IGV, y el IGV a la <b>40</b>. La deuda por comprar activo inmovilizado no va a la 42, que es para mercaderías y servicios del giro, sino a la <b>46 Cuentas por pagar diversas – Terceros</b>.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(1500, 9000, 50), i = igv(v); return { txt: `${e} compra ${r.pick(EQUIPOS)} por un valor de ${S(v)} más IGV; pagará la factura en 30 días.`, cons: "Registra el asiento de la compra.", as: [{ t: "Asiento de la compra", l: [["33", v, 0], ["40", i, 0], ["46", 0, v + i]] }] }; } },
+  { k: "alquiler", n: 2, nombre: "Pago de alquiler del local de ventas (con destino)",
+    expl: "El alquiler es un servicio prestado por terceros: la <b>63</b> va al Debe por el valor sin IGV y el IGV a la <b>40</b>. El total sale de la <b>10</b>. Como el local es la tienda, el destino es <b>95 Gastos de ventas</b> al Debe contra <b>79</b> al Haber, por el valor sin IGV.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(800, 5000, 50), i = igv(v); return { txt: `${e} paga al contado a una inmobiliaria el alquiler del mes de su tienda por un valor de ${S(v)} más IGV.`, cons: "Registra el asiento del gasto y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["63", v, 0], ["40", i, 0], ["10", 0, v + i]] }, { t: "Asiento de destino", l: [["95", v, 0], ["79", 0, v]] }] }; } },
+  { k: "luz", n: 2, nombre: "Recibo de luz por pagar (con destino)",
+    expl: "La luz es un servicio de terceros: <b>63</b> al Debe por el valor sin IGV y <b>40</b> por el IGV. Como aún no se paga, el total queda como deuda en la <b>42</b>. Es de la oficina administrativa: destino <b>94</b> al Debe contra <b>79</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(150, 1200, 50), i = igv(v); return { txt: `A ${e} le llega el recibo de luz de su oficina administrativa por un valor de ${S(v)} más IGV; lo pagará el próximo mes.`, cons: "Registra el asiento del gasto y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["63", v, 0], ["40", i, 0], ["42", 0, v + i]] }, { t: "Asiento de destino", l: [["94", v, 0], ["79", 0, v]] }] }; } },
+  { k: "internet", n: 2, nombre: "Pago del servicio de internet (con destino)",
+    expl: "El internet es un servicio de terceros: <b>63</b> y <b>40</b> al Debe, y la <b>10</b> al Haber porque se pagó con transferencia. Es de la oficina administrativa: destino <b>94</b> contra <b>79</b>.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(100, 600, 50), i = igv(v); return { txt: `${e} paga con transferencia el servicio de internet de su oficina administrativa por un valor de ${S(v)} más IGV.`, cons: "Registra el asiento del gasto y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["63", v, 0], ["40", i, 0], ["10", 0, v + i]] }, { t: "Asiento de destino", l: [["94", v, 0], ["79", 0, v]] }] }; } },
+  { k: "flete", n: 2, nombre: "Transporte de mercadería vendida (con destino)",
+    expl: "Llevar mercadería a los clientes es un servicio de transporte de terceros: <b>63</b> y <b>40</b> al Debe, <b>10</b> al Haber. Como sirve para vender, el destino es <b>95 Gastos de ventas</b> contra <b>79</b>.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(100, 1500, 50), i = igv(v); return { txt: `${e} paga en efectivo a una empresa de transporte ${S(v)} más IGV por llevar mercadería vendida a sus clientes.`, cons: "Registra el asiento del gasto y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["63", v, 0], ["40", i, 0], ["10", 0, v + i]] }, { t: "Asiento de destino", l: [["95", v, 0], ["79", 0, v]] }] }; } },
+  { k: "publicidad", n: 2, nombre: "Publicidad al crédito (con destino)",
+    expl: "La publicidad es un servicio de terceros: <b>63</b> y <b>40</b> al Debe. Como se pagará después, el total va a la <b>42</b> en el Haber. La publicidad ayuda a vender: destino <b>95</b> contra <b>79</b>.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(300, 3000, 50), i = igv(v); return { txt: `${e} contrata publicidad en una radio local por un valor de ${S(v)} más IGV; la pagará a fin de mes.`, cons: "Registra el asiento del gasto y su asiento de destino.", as: [{ t: "Asiento del gasto", l: [["63", v, 0], ["40", i, 0], ["42", 0, v + i]] }, { t: "Asiento de destino", l: [["95", v, 0], ["79", 0, v]] }] }; } },
+  { k: "suministros", n: 2, nombre: "Compra de útiles de oficina (con destino)",
+    expl: "Los útiles de oficina son suministros: se compran con la <b>60 Compras</b> como cualquier bien, con su IGV en la <b>40</b> y el pago en la <b>10</b>. En el destino entran al almacén como <b>25 Materiales auxiliares, suministros y repuestos</b> al Debe, contra la <b>61</b> al Haber.",
+    gen: (r) => { const e = r.pick(EMPRESAS), v = r.amt(100, 1500, 50), i = igv(v); return { txt: `${e} compra al contado útiles de oficina (papel, tóner y archivadores) para su área administrativa por un valor de ${S(v)} más IGV.`, cons: "Registra el asiento de la compra y su asiento de destino.", as: [{ t: "Asiento de la compra", l: [["60", v, 0], ["40", i, 0], ["10", 0, v + i]] }, { t: "Asiento de destino", l: [["25", v, 0], ["61", 0, v]] }] }; } }
+];
+
+/* Banco fijo: 20 variantes por tipo = 500 ejercicios, generados con semilla fija */
+function construirBanco() {
+  const banco = []; const vistos = new Set();
+  TIPOS.forEach((T, ti) => {
+    const rand = mulberry32(20261129 + ti * 7919); const r = makeR(rand); let v = 0, guard = 0;
+    while (v < 20 && guard < 5000) {
+      guard++; const ej = T.gen(r); const key = ej.txt;
+      if (vistos.has(key)) continue; vistos.add(key);
+      banco.push(Object.assign({ id: "E" + String(banco.length + 1).padStart(3, "0"), tipo: ti, nivel: T.n }, ej)); v++;
+    }
+  });
+  return banco;
+}
+const BANCO = construirBanco();
+
+/* Calificación: se compara por cuenta de dos dígitos, sin importar el orden de las filas */
+const near = (a, b) => Math.abs(a - b) < 0.005;
+function agregar(lineas) {
+  const m = {};
+  for (const [c, d, h] of lineas) { const p = String(c).slice(0, 2); m[p] = m[p] || { d: 0, h: 0 }; m[p].d += d; m[p].h += h; }
+  return m;
+}
+function calificarAsiento(sol, filas) {
+  const errores = [];
+  const validas = [];
+  filas.forEach((f) => {
+    const vacia = !f.code && !f.d && !f.h; if (vacia) return;
+    if (!f.code) { errores.push("Hay un monto sin número de cuenta."); return; }
+    if (!nombreCuenta(f.code)) { errores.push("La cuenta " + f.code + " no existe."); return; }
+    if (f.d && f.h) { errores.push("La cuenta " + f.code + " tiene monto en el Debe y en el Haber."); return; }
+    if (!f.d && !f.h) { errores.push("La cuenta " + f.code + " no tiene monto."); return; }
+    validas.push([f.code, f.d || 0, f.h || 0]);
+  });
+  const ms = agregar(sol.l), me = agregar(validas);
+  let ok = errores.length === 0;
+  for (const p of new Set([...Object.keys(ms), ...Object.keys(me)])) {
+    const a = ms[p] || { d: 0, h: 0 }, b = me[p] || { d: 0, h: 0 };
+    if (!near(a.d, b.d) || !near(a.h, b.h)) ok = false;
+  }
+  const marcas = filas.map((f) => {
+    if (!f.code && !f.d && !f.h) return null;
+    const p = String(f.code || "").slice(0, 2), a = ms[p], b = me[p];
+    if (!a || !b || !nombreCuenta(f.code) || (f.d && f.h)) return false;
+    return f.d ? (near(a.d, b.d) && a.d > 0) : (near(a.h, b.h) && a.h > 0);
+  });
+  return { ok, marcas, errores };
+}
+function calificar(ej, respuesta) {
+  const res = ej.as.map((sol, i) => calificarAsiento(sol, respuesta[i] || []));
+  return { ok: res.every((r) => r.ok), detalle: res };
+}
+function parseMonto(s) {
+  s = String(s || "").replace(/[\s,]/g, "").replace(/^S\/?/i, "");
+  if (s === "") return 0;
+  const n = Number(s); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : NaN;
+}
+</script>
+
+<script>
+/* ================= Interfaz ================= */
+const app = document.getElementById("app");
+const KEY = "reto-asientos-adm312-v1";
+let ST = null; // estado de la partida
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k === "html") n.innerHTML = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(k));
+  return n;
+};
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 3200); }
+function guardar() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+function cargar() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1 && Array.isArray(s.ids)) return s; } catch (e) {} return null; }
+function borrar() { try { localStorage.removeItem(KEY); } catch (e) {} }
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ejercicio = (id) => BANCO.find((e) => e.id === id);
+
+function sortearIds() {
+  const n1 = shuffle(TIPOS.map((t, i) => i).filter((i) => TIPOS[i].n === 1)).slice(0, 10);
+  const n2 = shuffle(TIPOS.map((t, i) => i).filter((i) => TIPOS[i].n === 2)).slice(0, 10);
+  const elegir = (ti) => { const vs = BANCO.filter((e) => e.tipo === ti); return vs[Math.floor(Math.random() * vs.length)].id; };
+  return [...n1.map(elegir), ...n2.map(elegir)];
+}
+
+/* ---------- pantalla de inicio ---------- */
+function inicio() {
+  app.innerHTML = "";
+  const previo = cargar();
+  const nombre = el("input", { id: "nombre", type: "text", autocomplete: "name", placeholder: "Ej.: Quispe Mamani, Ana María", maxlength: "80" });
+  const comenzar = el("button", { class: "btn-primary", onclick: () => {
+    const n = nombre.value.trim().replace(/\s+/g, " ");
+    if (n.length < 5) { msg.textContent = "Escribe tus apellidos y nombres completos para empezar."; nombre.focus(); return; }
+    ST = { v: 1, nombre: n, inicio: new Date().toISOString(), ids: sortearIds(), i: 0, resp: [], res: [], fin: null };
+    guardar(); jugar();
+  } }, "Comenzar los 20 ejercicios");
+  const msg = el("p", { class: "hint", role: "alert" });
+  nombre.addEventListener("keydown", (e) => { if (e.key === "Enter") comenzar.click(); });
+
+  const main = el("section", { class: "home-main" },
+    el("p", { class: "eyebrow", text: "Contabilidad Gerencial · ADM312" }),
+    el("h1", { text: "Reto de Asientos Contables" }),
+    el("p", { class: "lead", text: "Registra 20 asientos con el Plan Contable General Empresarial. Cada ejercicio se califica al momento y al final descargas tu reporte en PDF." }),
+    previo && !previo.fin ? el("div", { class: "resume" },
+      el("span", {}, "Tienes una práctica sin terminar de ", el("b", { text: previo.nombre }), ` (ejercicio ${previo.i + 1} de 20).`),
+      el("div", { class: "row" },
+        el("button", { class: "btn-primary btn-small", onclick: () => { ST = previo; jugar(); } }, "Continuar"),
+        el("button", { class: "btn-ghost btn-small", onclick: () => { borrar(); inicio(); } }, "Descartar"))) : null,
+    previo && previo.fin ? el("div", { class: "resume" },
+      el("span", {}, "Ya terminaste una práctica como ", el("b", { text: previo.nombre }), ". Puedes volver a ver tu nota y descargar tu reporte."),
+      el("button", { class: "btn-primary btn-small", onclick: () => { ST = previo; final(); } }, "Ver mi resultado")) : null,
+    el("div", { class: "field" }, el("label", { for: "nombre", text: "Apellidos y nombres" }), nombre),
+    msg,
+    el("div", { class: "row" }, comenzar, el("button", { class: "btn-ghost", onclick: () => ejemplos() }, "Ver ejemplos resueltos")),
+    el("p", { class: "notice", text: "Los ejercicios se eligen al azar de un banco de 500, así que cada estudiante recibe una práctica distinta." })
+  );
+  const reglas = el("aside", { class: "panel rules" },
+    el("h2", { text: "Cómo se juega" }),
+    ...[
+      "Lee el enunciado. Algunos ejercicios piden dos asientos: la operación y su destino, o la venta y su costo de ventas.",
+      "Escribe el número de cuenta: su nombre aparece solo. Luego anota el monto en el Debe o en el Haber.",
+      "Presiona «Enviar y calificar». Asiento correcto: 1 punto. Con algún error: 0 puntos, y verás la respuesta correcta.",
+      "Los ejercicios 1 al 10 no tienen IGV; del 11 al 20 sí. Al terminar, descarga tu reporte en PDF."
+    ].map((t, i) => el("div", { class: "rule" }, el("span", { class: "n", text: String(i + 1).padStart(2, "0") }), el("p", { text: t }))),
+    el("div", { class: "ledger-sample", "aria-label": "Ejemplo de asiento" },
+      el("div", { class: "h" }, el("span", { text: "Cta." }), el("span", { text: "Denominación" }), el("span", { class: "r", text: "Debe" }), el("span", { class: "r", text: "Haber" })),
+      el("div", {}, el("span", { text: "10" }), el("span", { text: "Efectivo" }), el("span", { class: "r", text: "5,000" }), el("span", {})),
+      el("div", {}, el("span", { text: "50" }), el("span", { text: "Capital" }), el("span", {}), el("span", { class: "r", text: "5,000" })))
+  );
+  app.append(el("div", { class: "home" }, main, reglas));
+  nombre.focus({ preventScroll: true });
+}
+
+/* ---------- editor de un asiento ---------- */
+function editorAsiento(idx, sol, filasIniciales, bloqueado) {
+  const box = el("section", { class: "entry", "aria-label": sol.t });
+  box.append(el("h3", {}, el("span", { class: "badge", text: String(idx + 1) }), el("span", { text: sol.t })));
+  box.append(el("div", { class: "grid-head" }, el("span", { text: "Cuenta" }), el("span", { text: "Denominación" }), el("span", { class: "r", text: "Debe" }), el("span", { class: "r", text: "Haber" }), el("span", {})));
+  const lista = el("div", { class: "lines" });
+  const tD = el("span", { class: "r", "data-l": "Debe", text: "0" }), tH = el("span", { class: "r", "data-l": "Haber", text: "0" }), estado = el("span", { class: "chip" });
+  const totales = el("div", { class: "totals" }, el("span", { class: "lbl" }, "Totales", estado), tD, tH, el("span", {}));
+  const filas = [];
+  const recalcular = () => {
+    let d = 0, h = 0;
+    for (const f of filas) { const a = parseMonto(f.d.value), b = parseMonto(f.h.value); if (a > 0) d += a; if (b > 0) h += b; }
+    tD.textContent = fmt(Math.round(d * 100) / 100); tH.textContent = fmt(Math.round(h * 100) / 100);
+    if (d === 0 && h === 0) { estado.className = "chip"; estado.textContent = "Vacío"; }
+    else if (near(d, h)) { estado.className = "chip ok"; estado.textContent = "Cuadra"; }
+    else { estado.className = "chip bad"; estado.textContent = "No cuadra"; }
+  };
+  const agregarFila = (v = {}) => {
+    const n = filas.length + 1;
+    const code = el("input", { class: "c-in", type: "text", inputmode: "numeric", maxlength: "6", "aria-label": `Asiento ${idx + 1}, fila ${n}, número de cuenta`, value: v.code || "" });
+    const name = el("div", { class: "name empty", "aria-live": "polite", text: "Escribe la cuenta" });
+    const d = el("input", { class: "amt d-in", type: "text", inputmode: "decimal", placeholder: "Debe", "aria-label": `Asiento ${idx + 1}, fila ${n}, Debe`, value: v.d ? String(v.d) : "" });
+    const h = el("input", { class: "amt h-in", type: "text", inputmode: "decimal", placeholder: "Haber", "aria-label": `Asiento ${idx + 1}, fila ${n}, Haber`, value: v.h ? String(v.h) : "" });
+    const fila = { code, d, h, row: null };
+    const del = el("button", { class: "del", type: "button", "aria-label": `Quitar fila ${n}`, title: "Quitar fila", onclick: () => {
+      if (filas.length <= 2) { code.value = ""; d.value = ""; h.value = ""; pintarNombre(); recalcular(); return; }
+      fila.row.remove(); filas.splice(filas.indexOf(fila), 1); recalcular(); } }, "×");
+    const pintarNombre = () => {
+      code.value = code.value.replace(/\D/g, "").slice(0, 6);
+      const r = nombreCuenta(code.value);
+      if (!code.value) { name.className = "name empty"; name.textContent = "Escribe la cuenta"; }
+      else if (code.value.length < 2) { name.className = "name empty"; name.textContent = "…"; }
+      else if (!r) { name.className = "name err"; name.textContent = "Esta cuenta no existe en el plan"; }
+      else { name.className = "name"; name.textContent = r.txt; }
+    };
+    code.addEventListener("input", pintarNombre);
+    d.addEventListener("input", () => { if (d.value.trim()) h.value = ""; recalcular(); });
+    h.addEventListener("input", () => { if (h.value.trim()) d.value = ""; recalcular(); });
+    fila.row = el("div", { class: "line" }, code, name, el("div", { class: "amts" }, d, h), del);
+    if (bloqueado) { [code, d, h, del].forEach((x) => { x.disabled = true; }); }
+    filas.push(fila); lista.append(fila.row); pintarNombre();
+  };
+  (filasIniciales && filasIniciales.length ? filasIniciales : [{}, {}, {}]).forEach(agregarFila);
+  const add = el("button", { class: "btn-ghost btn-small add", type: "button", onclick: () => { agregarFila(); filas[filas.length - 1].code.focus(); } }, "+ Agregar fila");
+  if (bloqueado) add.disabled = true;
+  box.append(lista, totales, add);
+  recalcular();
+  return {
+    box,
+    leer: () => filas.map((f) => ({ code: f.code.value.replace(/\D/g, ""), d: parseMonto(f.d.value) || 0, h: parseMonto(f.h.value) || 0, bad: isNaN(parseMonto(f.d.value)) || isNaN(parseMonto(f.h.value)) })),
+    bloquear: () => { filas.forEach((f) => { f.code.disabled = f.d.disabled = f.h.disabled = true; f.row.querySelector(".del").disabled = true; }); add.disabled = true; },
+    marcar: (marcas) => { filas.forEach((f, i) => { f.row.classList.remove("mark-ok", "mark-bad"); if (marcas[i] === true) f.row.classList.add("mark-ok"); if (marcas[i] === false) f.row.classList.add("mark-bad"); }); },
+    mostrarSolucion: (soln, errores) => {
+      const s = el("div", { class: "solution" }, el("h4", { text: "Asiento correcto" }), tablaAsiento(soln));
+      if (errores && errores.length) s.append(el("p", { class: "hint", text: errores.join(" ") }));
+      box.append(s);
+    }
+  };
+}
+
+function tablaAsiento(sol) {
+  const t = el("table", { class: "sol-table" });
+  t.append(el("thead", {}, el("tr", {}, el("th", { text: "Cta." }), el("th", { text: "Denominación" }), el("th", { class: "r", text: "Debe" }), el("th", { class: "r", text: "Haber" }))));
+  const tb = el("tbody"); let d = 0, h = 0;
+  for (const [c, dd, hh] of sol.l) {
+    d += dd; h += hh;
+    tb.append(el("tr", {}, el("td", { class: "c", text: c }), el("td", { class: hh ? "ind" : "", text: CUENTAS[c] }), el("td", { class: "r", text: dd ? fmt(dd) : "" }), el("td", { class: "r", text: hh ? fmt(hh) : "" })));
+  }
+  tb.append(el("tr", { class: "tot" }, el("td", {}), el("td", { text: "Totales" }), el("td", { class: "r", text: fmt(Math.round(d * 100) / 100) }), el("td", { class: "r", text: fmt(Math.round(h * 100) / 100) })));
+  t.append(tb);
+  return el("div", { style: "overflow-x:auto" }, t);
+}
+
+/* ---------- pantalla de ejercicio ---------- */
+function jugar() {
+  if (ST.i >= ST.ids.length) return final();
+  app.innerHTML = "";
+  const ej = ejercicio(ST.ids[ST.i]); const T = TIPOS[ej.tipo];
+  const yaCalificado = ST.res[ST.i] != null;
+  const puntos = ST.res.filter((r) => r && r.ok).length;
+  app.append(el("div", { class: "topbar" },
+    el("div", {}, el("p", { class: "eyebrow", text: "Estudiante" }), el("p", { style: "font-weight:600", text: ST.nombre })),
+    el("div", { class: "progress" }, el("span", { class: "muted", text: `Ejercicio ${ST.i + 1} de ${ST.ids.length}` }), el("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "20", "aria-valuenow": String(ST.i + (yaCalificado ? 1 : 0)) }, el("span", { style: `width:${((ST.i + (yaCalificado ? 1 : 0)) / ST.ids.length) * 100}%` }))),
+    el("div", {}, el("p", { class: "eyebrow", text: "Puntaje" }), el("p", { class: "score", text: `${puntos} / 20` }))));
+
+  const card = el("article", { class: "panel exercise" });
+  card.append(el("div", { class: "row" },
+    el("span", { class: "chip", text: ej.nivel === 1 ? "Sin IGV" : "Con IGV (18 %)" }),
+    el("span", { class: "chip", text: ej.as.length === 2 ? "2 asientos" : "1 asiento" }),
+    el("span", { class: "muted mono", style: "font-size:.85rem", text: "Código " + ej.id })));
+  card.append(el("p", { class: "statement", text: ej.txt }));
+  card.append(el("p", { class: "consigna", text: ej.cons }));
+  const zona = el("div", { class: "entries" });
+  const editores = ej.as.map((sol, k) => editorAsiento(k, sol, ST.resp[ST.i] ? ST.resp[ST.i][k].map((f) => ({ code: f.code, d: f.d, h: f.h })) : null, yaCalificado));
+  editores.forEach((e) => zona.append(e.box));
+  card.append(zona);
+
+  const aviso = el("p", { class: "hint", role: "alert" });
+  const verdicto = el("div", { "aria-live": "polite" });
+  const enviar = el("button", { class: "btn-primary", onclick: () => {
+    const resp = editores.map((e) => e.leer());
+    if (resp.some((filas) => filas.some((f) => f.bad))) { aviso.textContent = "Revisa los montos: escribe solo números, por ejemplo 1180 o 1,180.50."; return; }
+    const vacio = resp.findIndex((filas) => filas.filter((f) => f.code && (f.d || f.h)).length < 2);
+    if (vacio >= 0) { aviso.textContent = `Completa el asiento ${vacio + 1}: necesita al menos dos cuentas con su monto.`; return; }
+    aviso.textContent = "";
+    const r = calificar(ej, resp);
+    ST.resp[ST.i] = resp.map((filas) => filas.filter((f) => f.code || f.d || f.h).map(({ code, d, h }) => ({ code, d, h })));
+    ST.res[ST.i] = { ok: r.ok };
+    guardar();
+    mostrarResultado(r);
+  } }, "Enviar y calificar");
+  const siguiente = el("button", { class: "btn-primary", onclick: () => { ST.i++; guardar(); window.scrollTo({ top: 0 }); jugar(); } }, ST.i === ST.ids.length - 1 ? "Ver mi nota final" : "Siguiente ejercicio");
+  siguiente.hidden = true;
+  const acciones = el("div", { class: "actions" }, enviar, siguiente);
+  card.append(aviso, verdicto, acciones);
+  app.append(card);
+
+  function mostrarResultado(r) {
+    editores.forEach((e, k) => {
+      e.bloquear(); e.marcar(r.detalle[k].marcas);
+      if (!r.ok) { if (r.detalle[k].ok) e.box.append(el("p", { class: "entry-ok", text: "Este asiento está bien registrado." })); else e.mostrarSolucion(ej.as[k], r.detalle[k].errores); }
+    });
+    verdicto.className = "verdict " + (r.ok ? "ok" : "bad");
+    verdicto.textContent = r.ok ? "Correcto: +1 punto." : (ej.as.length > 1 ? "Incorrecto: 0 puntos. Debajo del asiento con error tienes el asiento correcto." : "Incorrecto: 0 puntos. Debajo de tus casillas tienes el asiento correcto.");
+    if (!r.ok) verdicto.append(el("p", { style: "font-weight:400;color:var(--ink);width:100%", html: "<b>Por qué:</b> " + T.expl }));
+    enviar.hidden = true; siguiente.hidden = false;
+    const pts = ST.res.filter((x) => x && x.ok).length; app.querySelector(".score").textContent = `${pts} / 20`;
+    const bar = app.querySelector(".bar > span"); bar.style.width = `${((ST.i + 1) / ST.ids.length) * 100}%`;
+    siguiente.focus({ preventScroll: true });
+  }
+  if (yaCalificado) {
+    const resp = ST.resp[ST.i];
+    mostrarResultado(calificar(ej, resp));
+  } else {
+    const first = zona.querySelector("input"); if (first) first.focus({ preventScroll: true });
+  }
+}
+
+/* ---------- pantalla final ---------- */
+function final() {
+  if (!ST.fin) { ST.fin = new Date().toISOString(); guardar(); }
+  app.innerHTML = "";
+  const pts = ST.res.filter((r) => r && r.ok).length;
+  const head = el("div", { class: "panel final-head" },
+    el("p", { class: "grade" }, String(pts), el("small", { text: " / 20" })),
+    el("div", { style: "display:flex;flex-direction:column;gap:8px" },
+      el("p", { class: "eyebrow", text: "Práctica terminada" }),
+      el("h2", { text: ST.nombre }),
+      el("p", { class: "muted", text: `${pts} asientos correctos de 20. ${pts >= 14 ? "Buen trabajo." : pts >= 11 ? "Aprobado: repasa los que fallaste." : "Revisa los ejemplos resueltos y vuelve a practicar."}` }),
+      el("div", { class: "row" },
+        el("button", { class: "btn-primary", onclick: (ev) => generarPDF(ev.currentTarget) }, "Generar reporte PDF"),
+        el("button", { class: "btn-ghost", onclick: () => { if (confirmarNuevo.hidden) { confirmarNuevo.hidden = false; } } }, "Nueva práctica")),
+      confirmarNuevo));
+  app.append(head);
+  const lista = el("div", { class: "summary", style: "margin-top:18px" });
+  ST.ids.forEach((id, i) => {
+    const ej = ejercicio(id), ok = ST.res[i] && ST.res[i].ok;
+    lista.append(el("div", { class: "sum-item" }, el("span", { class: "n", text: String(i + 1).padStart(2, "0") }), el("span", { text: TIPOS[ej.tipo].nombre }), el("span", { class: "chip " + (ok ? "ok" : "bad"), text: ok ? "1 pt" : "0 pt" })));
+  });
+  app.append(el("h2", { style: "margin-top:26px", text: "Resumen" }), lista);
+}
+const confirmarNuevo = el("div", { class: "resume", hidden: true },
+  el("span", { text: "¿Empezar una nueva práctica? Descarga antes tu reporte: esta práctica se borrará." }),
+  el("div", { class: "row" },
+    el("button", { class: "btn-primary btn-small", onclick: () => { borrar(); ST = null; confirmarNuevo.hidden = true; inicio(); } }, "Sí, empezar de nuevo"),
+    el("button", { class: "btn-ghost btn-small", onclick: () => { confirmarNuevo.hidden = true; } }, "Cancelar")));
+
+/* ---------- reporte PDF ---------- */
+const limpio = (s) => String(s).replace(/[–—]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/<[^>]+>/g, "");
+async function generarPDF(btn) {
+  if (!window.jspdf || !window.jspdf.jsPDF) { toast("No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo."); return; }
+  btn.disabled = true;
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const W = doc.internal.pageSize.getWidth();
+    const pts = ST.res.filter((r) => r && r.ok).length;
+    const verde = [29, 92, 77];
+    doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(20, 36, 31);
+    doc.text("Reporte de práctica: Reto de Asientos Contables", 15, 18);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(85, 101, 95);
+    doc.text("Contabilidad Gerencial (ADM312) · Escuela Profesional de Administración, UNA-Puno", 15, 23.5);
+    doc.text("Docente: Dr. Eder Alexander Estrada Cruz", 15, 28);
+    doc.setTextColor(20, 36, 31); doc.setFontSize(11);
+    const fecha = new Date(ST.fin || Date.now());
+    doc.text(limpio("Estudiante: " + ST.nombre), 15, 36);
+    doc.text("Fecha: " + fecha.toLocaleDateString("es-PE") + "  " + fecha.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }), 15, 42);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.setTextColor(...verde);
+    doc.text(pts + " / 20", W - 15, 40, { align: "right" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(85, 101, 95);
+    doc.text("Nota final", W - 15, 45, { align: "right" });
+    doc.autoTable({
+      startY: 52, head: [["N.°", "Código", "Operación", "Resultado", "Puntaje"]],
+      body: ST.ids.map((id, i) => { const ej = ejercicio(id), ok = ST.res[i] && ST.res[i].ok; return [String(i + 1), id, limpio(TIPOS[ej.tipo].nombre), ok ? "Correcto" : "Incorrecto", ok ? "1" : "0"]; }),
+      foot: [["", "", "Total", "", String(pts)]],
+      theme: "grid", styles: { fontSize: 8.5, cellPadding: 1.6 }, headStyles: { fillColor: verde }, footStyles: { fillColor: [232, 238, 235], textColor: [20, 36, 31] },
+      columnStyles: { 0: { cellWidth: 10, halign: "center" }, 1: { cellWidth: 16 }, 3: { cellWidth: 22 }, 4: { cellWidth: 16, halign: "center" } },
+      didParseCell: (d) => { if (d.section === "body" && d.column.index === 3) d.cell.styles.textColor = d.cell.raw === "Correcto" ? [30, 123, 78] : [179, 54, 43]; }
+    });
+    doc.addPage();
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(20, 36, 31);
+    doc.text("Detalle de los ejercicios", 15, 18);
+    let y = 24;
+    ST.ids.forEach((id, i) => {
+      const ej = ejercicio(id), ok = ST.res[i] && ST.res[i].ok, resp = ST.resp[i] || [];
+      if (y > 250) { doc.addPage(); y = 18; }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...(ok ? [30, 123, 78] : [179, 54, 43]));
+      doc.text(`${i + 1}. ${limpio(TIPOS[ej.tipo].nombre)} (${id}) - ${ok ? "Correcto, 1 punto" : "Incorrecto, 0 puntos"}`, 15, y);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(20, 36, 31);
+      const lines = doc.splitTextToSize(limpio(ej.txt + " " + ej.cons), W - 30); doc.text(lines, 15, y + 5); y += 5 + lines.length * 4;
+      ej.as.forEach((sol, k) => {
+        const filas = (resp[k] || []).map((f) => [f.code, limpio(nombreCuenta(f.code) ? nombreCuenta(f.code).txt : "(cuenta no válida)"), f.d ? fmt(f.d) : "", f.h ? fmt(f.h) : ""]);
+        const cuerpo = [];
+        cuerpo.push([{ content: "Tu respuesta · " + sol.t, colSpan: 4, styles: { fontStyle: "bold", fillColor: [243, 245, 242] } }]);
+        (filas.length ? filas : [["", "(sin respuesta)", "", ""]]).forEach((f) => cuerpo.push(f));
+        if (!ok) {
+          cuerpo.push([{ content: "Asiento correcto · " + sol.t, colSpan: 4, styles: { fontStyle: "bold", fillColor: [225, 242, 232], textColor: [30, 123, 78] } }]);
+          sol.l.forEach(([c, d, h]) => cuerpo.push([c, limpio(CUENTAS[c]), d ? fmt(d) : "", h ? fmt(h) : ""]));
+        }
+        doc.autoTable({ startY: y + 1, head: [["Cta.", "Denominación", "Debe", "Haber"]], body: cuerpo, theme: "grid", margin: { left: 15, right: 15 },
+          styles: { fontSize: 8, cellPadding: 1.3 }, headStyles: { fillColor: [85, 101, 95] },
+          columnStyles: { 0: { cellWidth: 14 }, 2: { cellWidth: 24, halign: "right" }, 3: { cellWidth: 24, halign: "right" } } });
+        y = doc.lastAutoTable.finalY + 3;
+      });
+      y += 4;
+    });
+    const n = doc.getNumberOfPages();
+    for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(8); doc.setTextColor(120); doc.text(limpio(`${ST.nombre} · Reto de Asientos Contables · Página ${p} de ${n}`), W / 2, 290, { align: "center" }); }
+    const archivo = "Reporte_Asientos_" + ST.nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".pdf";
+    const blob = doc.output("blob");
+    let hecho = false;
+    if (window.claude && typeof window.claude.use === "function") {
+      try {
+        hecho = true;
+        const dl = await window.claude.use("downloads");
+        if (dl) { await dl.save({ filename: archivo, data: blob }); toast("Reporte descargado."); }
+        else toast("La descarga no está disponible en esta vista.");
+      } catch (e) {
+        if (e && e.code === "declined") toast("No se descargó el reporte.");
+        else if (e && e.code === "rate_limited") toast("Espera un momento y vuelve a intentarlo.");
+        else toast("No se pudo descargar el reporte en esta vista.");
+      }
+    }
+    if (!hecho) { doc.save(archivo); toast("Reporte descargado."); }
+  } catch (e) {
+    toast("Ocurrió un problema al generar el PDF. Inténtalo de nuevo.");
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- ejemplos resueltos ---------- */
+function ejemplos() {
+  app.innerHTML = "";
+  const rnd = () => makeR(Math.random);
+  app.append(el("div", { class: "ex-head" },
+    el("div", { class: "row", style: "justify-content:space-between" },
+      el("div", {}, el("p", { class: "eyebrow", text: "Ejemplos resueltos" }), el("h1", { text: "Los 25 tipos de operación" })),
+      el("button", { class: "btn-ghost", onclick: () => inicio() }, "← Volver al inicio")),
+    el("p", { class: "muted", style: "max-width:70ch", text: "Cada ejemplo muestra el enunciado y cómo se registra. Los montos y las empresas cambian con «Otro ejemplo», pero la forma de registrar la operación es la misma que encontrarás en el reto." }),
+    el("nav", { class: "jump", "aria-label": "Ir a un tipo de operación" }, ...TIPOS.map((T, i) => el("a", { href: "#tipo-" + (i + 1), onclick: (e) => { e.preventDefault(); document.getElementById("tipo-" + (i + 1)).scrollIntoView({ behavior: "smooth", block: "start" }); } }, String(i + 1).padStart(2, "0") + " " + T.nombre.replace(/ \(con .*\)$/, ""))))));
+  const grupos = [[1, "Sin IGV", "Operaciones de los ejercicios 1 al 10"], [2, "Con IGV (18 %)", "Operaciones de los ejercicios 11 al 20"]];
+  grupos.forEach(([nivel, titulo, sub]) => {
+    app.append(el("div", { class: "group-title" }, el("h2", { text: titulo }), el("span", { class: "muted", text: sub })));
+    const cont = el("div", { class: "examples" });
+    TIPOS.forEach((T, i) => {
+      if (T.n !== nivel) return;
+      const card = el("article", { class: "example", id: "tipo-" + (i + 1) });
+      const cuerpo = el("div", { style: "display:flex;flex-direction:column;gap:12px" });
+      const pintar = () => {
+        const ej = T.gen(rnd()); cuerpo.innerHTML = "";
+        cuerpo.append(el("p", { class: "statement", text: ej.txt }), el("p", { class: "consigna", text: ej.cons }));
+        const g = el("div", { class: "sol-grid" });
+        ej.as.forEach((sol, k) => g.append(el("div", {}, el("h4", { text: (ej.as.length > 1 ? (k + 1) + ". " : "") + sol.t }), tablaAsiento(sol))));
+        cuerpo.append(g, el("p", { class: "why", html: "<b>Por qué:</b> " + T.expl }));
+      };
+      card.append(el("div", { class: "top" },
+        el("div", { class: "tipo" }, el("span", { class: "num", text: String(i + 1).padStart(2, "0") }), el("h3", { text: T.nombre })),
+        el("button", { class: "btn-ghost btn-small", onclick: pintar }, "Otro ejemplo")), cuerpo);
+      pintar(); cont.append(card);
+    });
+    app.append(cont);
+  });
+  window.scrollTo({ top: 0 });
+}
+
+inicio();
+</script>
+
+</body>
+</html>
